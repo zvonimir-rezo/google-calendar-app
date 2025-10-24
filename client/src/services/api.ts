@@ -30,4 +30,18 @@ export const api = {
     });
     if (!response.ok) throw new Error("Failed to logout");
   },
+  async createEvent(name: string, startTime: string, endTime: string) {
+    const response = await fetch(`${API_URL}/api/events`, {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({ name, startTime, endTime }),
+    });
+    if (!response.ok) {
+      throw new Error("Failed to create event");
+    }
+    return response.json();
+  },
 };

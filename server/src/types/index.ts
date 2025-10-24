@@ -6,6 +6,7 @@ export interface User {
   email: string;
   access_token: string;
   refresh_token: string;
+  sync_token?: string;
   created_at: Date;
 }
 
@@ -16,6 +17,7 @@ export interface Event {
   name: string;
   start_time: Date;
   end_time: Date;
+  updated_at?: Date;
   created_at: Date;
 }
 

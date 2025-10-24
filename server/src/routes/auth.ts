@@ -8,10 +8,11 @@ import { UserModel } from "../models/User";
 import { fetchEvents } from "../services/calendarService";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
+import path from "path";
 import { AuthRequest } from "../types";
 import { authenticate } from "../middleware/auth";
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, "../../../.env") });
 
 const router = Router();
 

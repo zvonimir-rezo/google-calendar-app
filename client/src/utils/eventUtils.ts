@@ -8,6 +8,26 @@ export const formatDate = (dateString: string): string => {
   });
 };
 
+export const formatDateTime = (dateString: string): string => {
+  const date = new Date(dateString);
+  return date.toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+};
+
+export const formatFullDate = (dateString: string): string => {
+  const date = new Date(dateString);
+  return date.toLocaleDateString("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  });
+};
+
 export const groupEventsByDay = (events: Event[]): Map<string, Event[]> => {
   const grouped = new Map<string, Event[]>();
 

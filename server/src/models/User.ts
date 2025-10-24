@@ -35,4 +35,11 @@ export const UserModel = {
     );
     return user.rows[0];
   },
+  async updateSyncToken(userId: number, syncToken: string): Promise<User> {
+    const user = await pool.query(
+      "UPDATE users SET sync_token = $1 WHERE id = $2 RETURNING *",
+      [syncToken, userId]
+    );
+    return user.rows[0];
+  },
 };

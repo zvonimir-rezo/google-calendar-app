@@ -1,7 +1,8 @@
 import { Pool } from "pg";
 import dotenv from "dotenv";
+import path from "path";
 
-dotenv.config();
+dotenv.config({ path: path.join(__dirname, "../../../.env") });
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -21,6 +22,7 @@ async function setupDatabase() {
         email VARCHAR(255) NOT NULL,
         access_token TEXT NOT NULL,
         refresh_token TEXT NOT NULL,
+        sync_token TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
       );
     `);
@@ -36,6 +38,7 @@ async function setupDatabase() {
         name VARCHAR(255) NOT NULL,
         start_time TIMESTAMP NOT NULL,
         end_time TIMESTAMP NOT NULL,
+        updated_at TIMESTAMP,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         UNIQUE(user_id, google_event_id)
       );

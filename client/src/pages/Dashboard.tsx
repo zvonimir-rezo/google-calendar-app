@@ -4,7 +4,7 @@ import { api } from "../services/api";
 import {
   groupEventsByDay,
   groupEventsByWeek,
-  formatDate,
+  formatFullDate,
 } from "../utils/eventUtils";
 import type { Event } from "../types";
 import {
@@ -20,6 +20,8 @@ import {
 } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 import RefreshIcon from "@mui/icons-material/Refresh";
+import EventForm from "../components/EventForm";
+import EventCard from "../components/EventCard";
 
 export default function Dashboard() {
   const navigate = useNavigate();
@@ -30,7 +32,6 @@ export default function Dashboard() {
 
   const checkAuth = useCallback(async () => {
     const user = await api.getCurrentUser();
-    console.info("user", user);
     if (!user) {
       navigate("/login");
       return;
@@ -80,6 +81,16 @@ export default function Dashboard() {
     }
   };
 
+  const handleEventCreated = (newEvent: Event) => {
+    setEvents((prevEvents) => {
+      const updatedEvents = [...prevEvents, newEvent].sort(
+        (a, b) =>
+          new Date(a.start_time).getTime() - new Date(b.start_time).getTime()
+      );
+      return updatedEvents;
+    });
+  };
+
   const renderEvents = () => {
     if (isLoading) {
       return (
@@ -103,20 +114,21 @@ export default function Dashboard() {
     return (
       <Box>
         {Array.from(groupedEvents.entries()).map(([groupKey, groupEvents]) => (
-          <Box key={groupKey}>
+          <Box key={groupKey} sx={{ mb: 4 }}>
             <Typography variant="h6" gutterBottom>
               {dateRange === 30
                 ? `Week of ${new Date(groupKey).toLocaleDateString()}`
-                : formatDate(groupEvents[0].start_time)}
+                : formatFullDate(groupEvents[0].start_time)}
             </Typography>
-            {groupEvents.map((event: Event) => (
-              <Box key={event.id}>
-                <Typography>{event.name}</Typography>
-                <Typography variant="body2" color="text.secondary">
-                  {event.start_time} - {event.end_time}
-                </Typography>
-              </Box>
-            ))}
+            <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+              {groupEvents.map((event: Event) => (
+                <EventCard
+                  key={event.id}
+                  event={event}
+                  showDate={dateRange === 30}
+                />
+              ))}
+            </Box>
           </Box>
         ))}
       </Box>
@@ -142,7 +154,9 @@ export default function Dashboard() {
       </AppBar>
 
       <Container>
-        <Box>
+        <EventForm onEventCreated={handleEventCreated} />
+
+        <Box sx={{ mb: 3, display: "flex", gap: 2, alignItems: "center" }}>
           <ToggleButtonGroup
             value={dateRange}
             exclusive
@@ -154,7 +168,7 @@ export default function Dashboard() {
           </ToggleButtonGroup>
 
           <Button
-            variant="contained"
+            variant="outlined"
             onClick={handleRefresh}
             disabled={isLoading}
             startIcon={

@@ -1,8 +1,12 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import dotenv from "dotenv";
+import path from "path";
 import authRouter from "./routes/auth";
 import eventRouter from "./routes/events";
+
+dotenv.config({ path: path.join(__dirname, "../../../.env") });
 
 const app = express();
 
