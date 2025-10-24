@@ -80,7 +80,7 @@ router.get("/me", authenticate, async (req: AuthRequest, res) => {
 
 router.post("/logout", (req, res) => {
   res.clearCookie("auth_token");
-  res.redirect(CLIENT_URL);
+  res.json({ message: "Logged out successfully" });
 });
 
 export default router;
