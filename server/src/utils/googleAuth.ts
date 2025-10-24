@@ -1,6 +1,9 @@
-import { OAuth2Client } from "google-auth-library";
+import { google } from "googleapis";
+import dotenv from "dotenv";
 
-export const oAuth2Client = new OAuth2Client(
+dotenv.config();
+
+export const oAuth2Client = new google.auth.OAuth2(
   process.env.GOOGLE_CLIENT_ID,
   process.env.GOOGLE_CLIENT_SECRET,
   process.env.GOOGLE_REDIRECT_URI
@@ -9,7 +12,11 @@ export const oAuth2Client = new OAuth2Client(
 export const getGoogleAuthUrl = () => {
   return oAuth2Client.generateAuthUrl({
     access_type: "offline",
-    scope: ["https://www.googleapis.com/auth/calendar"],
+    scope: [
+      "https://www.googleapis.com/auth/calendar",
+      "https://www.googleapis.com/auth/userinfo.profile",
+      "https://www.googleapis.com/auth/userinfo.email",
+    ],
     prompt: "consent",
   });
 };
@@ -27,6 +34,11 @@ export const refreshGoogleTokens = async (refreshToken: string) => {
 };
 
 export const getUserInfo = async (accessToken: string) => {
-  const userInfo = await oAuth2Client.getTokenInfo(accessToken);
-  return userInfo;
+  oAuth2Client.setCredentials({ access_token: accessToken });
+  const oauth2 = google.oauth2({ version: "v2", auth: oAuth2Client });
+  const { data } = await oauth2.userinfo.get();
+  return {
+    user_id: data.id,
+    email: data.email,
+  };
 };

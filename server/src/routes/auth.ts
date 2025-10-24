@@ -1,13 +1,26 @@
 import { Router } from "express";
-import { getGoogleTokens, getUserInfo } from "../utils/googleAuth";
+import {
+  getGoogleAuthUrl,
+  getGoogleTokens,
+  getUserInfo,
+} from "../utils/googleAuth";
 import { UserModel } from "../models/User";
 import { fetchEvents } from "../services/calendarService";
 import jwt from "jsonwebtoken";
 import dotenv from "dotenv";
+import { AuthRequest } from "../types";
+import { authenticate } from "../middleware/auth";
 
 dotenv.config();
 
 const router = Router();
+
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+
+router.get("/google", (req, res) => {
+  const authUrl = getGoogleAuthUrl();
+  res.redirect(authUrl);
+});
 
 router.get("/google/callback", async (req, res) => {
   const { code } = req.query;
@@ -54,12 +67,19 @@ router.get("/google/callback", async (req, res) => {
     sameSite: "strict",
   });
 
-  res.redirect("/");
+  res.redirect(CLIENT_URL);
+});
+
+router.get("/me", authenticate, async (req: AuthRequest, res) => {
+  res.json({
+    id: req.user!.id,
+    email: req.user!.email,
+  });
 });
 
 router.post("/logout", (req, res) => {
   res.clearCookie("auth_token");
-  res.redirect("/");
+  res.redirect(CLIENT_URL);
 });
 
 export default router;

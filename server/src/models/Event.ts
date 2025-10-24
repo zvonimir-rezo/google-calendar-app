@@ -1,5 +1,5 @@
 import pool from "../db";
-import { Event } from "../../types";
+import { Event } from "../types";
 
 export const EventModel = {
   async findByDateRange(

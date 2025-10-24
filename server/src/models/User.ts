@@ -2,6 +2,10 @@ import pool from "../db";
 import { User } from "../types";
 
 export const UserModel = {
+  async findById(id: number) {
+    const user = await pool.query("SELECT * FROM users WHERE id = $1", [id]);
+    return user.rows[0];
+  },
   async findByGoogleId(googleId: string) {
     const user = await pool.query("SELECT * FROM users WHERE google_id = $1", [
       googleId,
