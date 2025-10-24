@@ -58,13 +58,14 @@ router.get("/google/callback", async (req, res) => {
 
   const jwtToken = jwt.sign(
     { userId: user.id, email: user.email },
-    process.env.JWT_SECRET as string
+    process.env.JWT_SECRET as string,
+    { expiresIn: "2h" }
   );
 
   res.cookie("auth_token", jwtToken, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    maxAge: 1000 * 60 * 60 * 24, // 1 day
+    maxAge: 1000 * 60 * 60 * 2, // 2 hours
     sameSite: "strict",
   });
 
